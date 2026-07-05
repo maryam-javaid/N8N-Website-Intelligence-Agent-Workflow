@@ -1,0 +1,347 @@
+{
+  "name": "website agent workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -496,
+        112
+      ],
+      "id": "22150d81-05dd-4049-8b21-444d198ec81e",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "You are a Website Intelligence Agent.\n\nAnalyze the website content provided.\n\nExtract:\n\n1. Company Name\n2. Industry\n3. Products or Services\n4. Target Audience\n5. Unique Selling Proposition (USP)\n\nReturn ONLY valid JSON.\n\n{\n\"company_name\": \"\",\n\"industry\": \"\",\n\"products_services\": \"\",\n\"target_audience\": \"\",\n\"usp\": \"\"\n}\n\nIMPORTANT:\nReturn ONLY raw JSON.\n\nDo not use markdown.\nDo not use ```json.\nDo not use code blocks.\nDo not add explanations.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        176,
+        112
+      ],
+      "id": "eff8fc70-e468-4485-8c93-5c80f37c3d1b",
+      "name": "Basic LLM Chain",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        192,
+        336
+      ],
+      "id": "a14441ac-8f6a-42ed-8c02-ac9b576c1d25",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "dvJ9jOzZ8KNgO6sk",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://example.com",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -48,
+        112
+      ],
+      "id": "3712e90e-dbe3-415d-a9ad-59208ea78238",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appnI2o4i4tA2v45a",
+          "mode": "list",
+          "cachedResultName": "Website Intelligence Agent Base ",
+          "cachedResultUrl": "https://airtable.com/appnI2o4i4tA2v45a"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblanXiYwgxEz5eFZ",
+          "mode": "list",
+          "cachedResultName": "Table 1",
+          "cachedResultUrl": "https://airtable.com/appnI2o4i4tA2v45a/tblanXiYwgxEz5eFZ"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Company Name": "={{ $json[\"Company Name \"] }}",
+            "Industry": "={{ $json.Industry }}",
+            "Product Services": "={{ $json[\"Products Services\"] }}",
+            "Target Audience": "={{ $json[\"Target Audience\"] }}",
+            "USP": "={{ $json.USP }}",
+            "Website URL": "={{$json[\"Website URL\"]}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Company Name",
+              "displayName": "Company Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Industry",
+              "displayName": "Industry",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Product Services",
+              "displayName": "Product Services",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Target Audience",
+              "displayName": "Target Audience",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "USP",
+              "displayName": "USP",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Website URL",
+              "displayName": "Website URL",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        752,
+        112
+      ],
+      "id": "a30d69d8-cc8e-4916-ac46-7e7cca79783f",
+      "name": "Create a record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "HZJJKtd4WeFwTUql",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cca2012c-e04f-401c-8d01-3e17db481f44",
+              "name": "url",
+              "value": "https://openai.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -272,
+        112
+      ],
+      "id": "e970aaba-e32f-40c5-953c-64cdb7508cb9",
+      "name": "url"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4de96f2a-5449-4b88-b9cd-b8153a5adb2d",
+              "name": "Company Name ",
+              "value": "={{ JSON.parse($json.text).company_name }}",
+              "type": "string"
+            },
+            {
+              "id": "e3c39a1f-97fa-432d-a531-eca31694913a",
+              "name": "Industry",
+              "value": "={{ JSON.parse($json.text).industry }}",
+              "type": "string"
+            },
+            {
+              "id": "cb101e8c-f7db-4eff-bb05-178aa365fed9",
+              "name": "Products Services",
+              "value": "={{ JSON.parse($json.text).products_services }}",
+              "type": "string"
+            },
+            {
+              "id": "b2666c5b-e386-42e6-ba11-87cb49a47dd6",
+              "name": "Target Audience",
+              "value": "={{ JSON.parse($json.text).target_audience }}",
+              "type": "string"
+            },
+            {
+              "id": "4279a559-59ab-4ddc-b0ec-46d67a5e1a58",
+              "name": "USP",
+              "value": "={{ JSON. parse($json.text).usp }}",
+              "type": "string"
+            },
+            {
+              "id": "567aac60-1902-4a4f-bf72-4fbcaad9a2b3",
+              "name": "Date",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "52c26f4f-fec5-4d05-9d16-ad8fc1b9d22a",
+              "name": "Website URL",
+              "value": "={{ $('url').item.json.url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        528,
+        112
+      ],
+      "id": "24e7ee4e-70df-4118-97bc-fb34fb63c376",
+      "name": "company details"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "url",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "company details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "url": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "company details": {
+      "main": [
+        [
+          {
+            "node": "Create a record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "9f1fda2a-fc8e-4e8e-a774-04130938639b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9251fca446f170675258b46ef1f219122bd29ec2046c42d0f52fe7d1e6c7734b"
+  },
+  "nodeGroups": [],
+  "id": "Gd6Yu1XSHhjwKROJ",
+  "tags": []
+}
